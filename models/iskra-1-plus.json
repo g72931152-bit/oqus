@@ -1,0 +1,9 @@
+{
+  "name": "Iskra 1 Plus",
+  "ram": 3,
+  "sizeGB": 0.53,
+  "params": "0.8B",
+  "format": "GGUF",
+  "description": "Iskra Lite с нейросетью поумнее. Основана на Qwen3.5-0.8B (Apache 2.0).",
+  "url": "/lite/#plus"
+}

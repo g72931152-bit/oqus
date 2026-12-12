@@ -1,0 +1,9 @@
+{
+  "name": "Iskra 1 Mini",
+  "ram": 2,
+  "sizeGB": 0.4,
+  "params": "0.5B",
+  "format": "GGUF",
+  "description": "Iskra Lite с маленькой нейросетью внутри браузера. Основана на Qwen2.5-0.5B-Instruct (Apache 2.0).",
+  "url": "/lite/#mini"
+}
