@@ -62,7 +62,7 @@
     const bar = Number.isFinite(m.sizeGB) ? `<div class="bar" aria-hidden="true"><i style="width:${Math.max(6, Math.round(m.sizeGB / max * 100))}%"></i></div>` : "";
     return `<li class="row${f === "no" ? " over" : ""}${isBest ? " best" : ""}">
       <div class="m-name"><strong>${esc(m.name)}</strong><span>${esc(m.desc)}</span>${tags ? `<div class="tags">${tags}</div>` : ""}</div>
-      <dl class="m-specs"><div><dt>Параметры</dt><dd>${esc(m.params)}</dd></div><div><dt>Формат</dt><dd>${esc(m.format)}</dd></div><div><dt>Размер</dt><dd>${gb(m.sizeGB)}${bar}</dd></div><div><dt>ОЗУ</dt><dd>${esc(m.ram)}</dd></div></dl>
+      <dl class="m-specs"><div><dt>Параметры</dt><dd>${esc(m.params)}</dd></div><div><dt>Формат</dt><dd>${esc(m.format)}</dd></div><div><dt>Размер</dt><dd>${gb(m.sizeGB)}${bar}</dd></div><div><dt>ОЗУ</dt><dd>${need(m) ? gb(need(m)) : "—"}</dd></div></dl>
       <div class="m-actions">${dl}${run}</div>${runBox}</li>`;
   }
   function renderPanel(anim) {
