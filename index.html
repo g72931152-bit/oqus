@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OQUS — Local models</title>
+<meta name="description" content="OQUS is a catalog of local AI models. Pick a file that fits your memory, download it and run it on your own device.">
+<meta name="theme-color" content="#04050a">
+<meta property="og:title" content="OQUS — Local models">
+<meta property="og:description" content="Families, generations and sizes of local AI models in one catalog.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/boot.js"></script>
+</head>
+<body>
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div id="tip" role="status" aria-live="polite"></div>
+<div id="edge" aria-hidden="true"><i></i><span>Земля · меню</span></div>
+<div id="earth" role="dialog" aria-label="Земля" aria-hidden="true"><canvas></canvas>
+  <div class="eui"><div class="pins" id="pins"></div><div class="et"><p class="k">OQUS / Земля</p><h2>Голубая планета</h2><p>Метки на планете — быстрый переход: каталог, проверка устройства и семейства моделей. Наведите на метку — Земля замрёт.</p></div>
+  <button class="ex" type="button" aria-label="Вернуться к каталогу">×</button><p class="hint">Тяните, чтобы вращать · Esc — назад</p></div></div>
+<div class="oq" id="oqus" role="dialog" aria-modal="true" aria-label="Логотип OQUS" aria-hidden="true">
+  <button class="oq-x" type="button" aria-label="Закрыть">×</button>
+  <div class="oq-card">
+    <canvas id="oq-c"></canvas>
+    
+  </div>
+</div>
+<div class="lgm" id="lgm" role="dialog" aria-modal="true" aria-label="Язык и настройки" aria-hidden="true"><div class="lgm-c">
+  <h3>Язык</h3>
+  <div class="lang lgm-l" role="group" aria-label="Язык"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ru" aria-pressed="false">Русский</button><button type="button" data-l="es" aria-pressed="false">Español</button></div>
+  <h3>Тема</h3>
+  <div class="seg" role="group" aria-label="Тема"><button type="button" data-t="dark" aria-pressed="true">Тёмная</button><button type="button" data-t="light" aria-pressed="false">Светлая</button><button type="button" data-t="system" aria-pressed="false">Как на устройстве</button></div>
+  <div class="cs"><h3>Настройка</h3>
+  <label><span>Цвет космоса</span><output id="lg-cv"></output><input id="lg-col" type="range" min="0" max="1.6" step=".05" value="1.15"></label>
+  <label><span>Яркость</span><output id="lg-bv"></output><input id="lg-bri" type="range" min=".5" max="1.5" step=".05" value="1"></label></div>
+</div></div>
+<div class="lgm" id="acm" role="dialog" aria-modal="true" aria-label="Вход" aria-hidden="true"><form class="lgm-c" id="acf" novalidate>
+  <h3>Вход</h3>
+  <input class="ac-i" type="email" name="email" autocomplete="username" placeholder="Email" disabled>
+  <input class="ac-i" type="password" name="password" autocomplete="current-password" placeholder="Пароль" disabled>
+  <button class="btn primary" type="submit" disabled>Войти</button>
+  <p class="ac-n" id="ac-n">Аккаунты скоро появятся.</p>
+</form></div>
+<div class="page">
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>OQUS</a>
+      <nav class="nav" aria-label="Разделы"><a href="#catalog">Каталог</a><a href="#device">Совместимость</a></nav>
+      <div class="stats" id="stats"></div>
+      <button class="lg-b" id="acc-b" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Войти"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg></button>
+      <button class="lg-b" id="lg-b" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Язык и настройки"><span class="dots"><i></i><i></i><i></i></span></button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="copy">
+          <p class="eyebrow">OQUS / Каталог</p>
+          <h1>Локальные модели.<br>Без облака.</h1>
+          <p class="lead">Семейства, поколения и размеры в одном каталоге. Подберите файл под свою память, скачайте и запустите у себя.</p>
+          <div class="cta">
+            <a class="btn primary" href="#catalog">Открыть каталог</a>
+            <a class="btn" href="#device" data-check>Проверить устройство</a>
+          </div>
+          <dl class="facts"><div><dt>Формат</dt><dd>GGUF</dd></div><div><dt>Запуск</dt><dd>Локально</dd></div><div><dt>Совместимость</dt><dd>По вашей ОЗУ</dd></div></dl>
+        </div>
+      </div>
+    </section>
+    <section class="catalog" id="catalog" aria-labelledby="cat-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="cat-h">Каталог</h2>
+          
+        </div>
+        <div class="device" id="device" aria-labelledby="dev-k">
+          <div><p class="dev-k" id="dev-k">Ваше устройство</p><p class="dev-v" id="dev-v"></p><p class="dev-n" id="dev-n"></p><p class="dev-n" id="dev-x"></p><button class="btn sm chk" type="button" data-check>Проверить устройство</button></div>
+          <div class="fit-b" id="ram-b" role="group" aria-label="Объём оперативной памяти"></div>
+        </div>
+        <div class="reco" id="reco" hidden></div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Семейства моделей"></div>
+        <div class="panel" id="panel" role="tabpanel"></div>
+        <noscript><div class="panel" style="padding:24px">The catalog needs JavaScript. Please enable it in your browser.</div></noscript>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <span>OQUS — локальные модели для вашего компьютера</span>
+      <span>Совместимость определяется по данным браузера и носит ориентировочный характер.</span>
+    </div>
+  </footer>
+</div>
+<script src="js/data.js" defer></script>
+<script src="js/i18n.js" defer></script>
+<script src="js/catalog.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="js/cosmos.js" defer></script>
+<script src="js/earth.js" defer></script>
+<script src="js/effects.js" defer></script>
+<script src="js/logo.js" defer></script>
+<script src="js/menu.js" defer></script>
+</body>
+</html>

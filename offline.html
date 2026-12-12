@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050608">
+<title>Service unavailable — OQUS</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#050608;--ink:#eceef2;--mut:#9aa0b0;--line:rgba(255,255,255,.14);--red:#ff5a5f;--glow:rgba(229,72,77,.2)}
+[data-theme=light]{--bg:#fff;--ink:#14161c;--mut:#5b6170;--line:rgba(20,22,28,.14);--red:#d92d20;--glow:rgba(217,45,32,.05)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 50% 42%,var(--glow),transparent 70%)}
+[data-theme=dark] body::after{content:"";position:fixed;inset:0;opacity:.75;background:radial-gradient(circle 1.4px at 12% 22%,#fff,transparent),radial-gradient(circle 1.2px at 78% 14%,#fff,transparent),radial-gradient(circle 1.8px at 66% 72%,#fff,transparent),radial-gradient(circle 1.2px at 28% 80%,#fff,transparent),radial-gradient(circle 1.2px at 91% 52%,#fff,transparent),radial-gradient(circle 1.4px at 7% 58%,#fff,transparent),radial-gradient(circle 1.2px at 47% 9%,#fff,transparent)}
+header,main,footer{position:relative;z-index:1}
+header{display:flex;align-items:center;gap:10px;padding:24px max(24px,env(safe-area-inset-left)) 0}
+header svg{width:28px;height:28px}
+.name{font-weight:500;font-size:14px;line-height:1;letter-spacing:.2em}
+main{place-self:center;width:min(100% - 48px,520px);text-align:center;padding:32px 0}
+.mark{display:block;width:96px;height:96px;margin:0 auto 28px;filter:drop-shadow(0 0 28px var(--glow))}
+.ring{transform-origin:32px 32px;animation:orb 16s linear infinite}
+@keyframes orb{to{transform:rotate(360deg)}}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{margin:22px 0 12px;font-weight:300;font-size:clamp(1.9rem,6vw,2.75rem);line-height:1.1;letter-spacing:-.02em}
+p{margin:0 auto;max-width:44ch;color:var(--mut)}
+button{margin-top:30px;appearance:none;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--bg);font-family:inherit;font-weight:500;font-size:14px;line-height:1;padding:14px 24px;cursor:pointer;transition:opacity .2s}
+button:hover{opacity:.86}
+button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+footer{padding:0 24px max(24px,env(safe-area-inset-bottom));text-align:center;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){.ring,.chip i{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>
+  <span class="name">OQUS</span>
+</header>
+<main>
+  <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="OQUS">
+    <defs>
+      <radialGradient id="ball" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc2bd"/><stop offset=".42" stop-color="#e5484d"/><stop offset="1" stop-color="#4d0c10"/></radialGradient>
+      <g id="logo"><g class="ring"><ellipse cx="32" cy="32" rx="30" ry="11" fill="none" stroke="#e5484d" stroke-opacity=".75" stroke-width="1.6" transform="rotate(-24 32 32)"/></g><circle cx="32" cy="32" r="14" fill="url(#ball)"/></g>
+    </defs>
+    <use href="#logo"/>
+  </svg>
+  <span class="chip"><i></i><span data-k="c">Error 503</span></span>
+  <h1 data-k="t">Service unavailable</h1>
+  <p data-k="p">Our servers are not responding and the site is temporarily closed. Please try again in a few minutes.</p>
+  <button id="retry" type="button" data-k="b">Try again</button>
+</main>
+<footer>OQUS — local models</footer>
+<script>
+(function () {
+  var L = {
+    en: { t: "Service unavailable", p: "Our servers are not responding and the site is temporarily closed. Please try again in a few minutes.", b: "Try again", c: "Error 503" },
+    ru: { t: "Сервис недоступен", p: "Серверы сейчас не отвечают, сайт временно закрыт. Попробуйте зайти через несколько минут.", b: "Повторить", c: "Ошибка 503" },
+    es: { t: "Servicio no disponible", p: "Nuestros servidores no responden y el sitio está cerrado temporalmente. Inténtalo de nuevo en unos minutos.", b: "Reintentar", c: "Error 503" }
+  };
+  var s = "";
+  try { s = localStorage.getItem("oqus-lang") || ""; } catch (e) {}
+  if (!L[s]) { s = (navigator.language || "en").slice(0, 2); if (!L[s]) s = "en"; }
+  var d = L[s], root = document.documentElement, m = location.search.match(/theme=(light|dark)/);
+  root.lang = s; document.title = d.t + " — OQUS";
+  var pr = "dark"; try { pr = localStorage.getItem("oqus-theme") || "dark"; } catch (e) {}
+  root.dataset.theme = m ? m[1] : pr === "light" || (pr === "system" && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  [].forEach.call(document.querySelectorAll("[data-k]"), function (n) { n.textContent = d[n.dataset.k]; });
+  function home() { return /offline\.html$/.test(location.pathname) ? new URL("./", location.href).href : location.href; }
+  document.getElementById("retry").addEventListener("click", function () { location.assign(home()); });
+  if (!location.search) {
+    setInterval(function () {
+      fetch(home(), { cache: "no-store" }).then(function (r) { if (r.ok) location.assign(home()); }).catch(function () {});
+    }, 30000);
+  }
+})();
+</script>
+</body>
+</html>
