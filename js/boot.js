@@ -1,5 +1,5 @@
 (function () {
-  var MAINTENANCE = false;
+  var MAINTENANCE = tue;
   if (MAINTENANCE || /[?&]status=down\b/.test(location.search)) {
     location.replace("offline.html" + (MAINTENANCE ? "?m=1" : "?preview=1"));
     return;
