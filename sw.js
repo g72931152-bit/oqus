@@ -5,11 +5,12 @@ self.addEventListener("install", e => {
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 const unavailable = () =>
@@ -19,5 +20,12 @@ const unavailable = () =>
 
 self.addEventListener("fetch", e => {
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).then(r => (r.status >= 500 ? unavailable() : r)).catch(unavailable));
+  e.respondWith((async () => {
+    try {
+      const res = (await e.preloadResponse) || (await fetch(e.request));
+      return res.status >= 500 ? unavailable() : res;
+    } catch (error) {
+      return unavailable();
+    }
+  })());
 });

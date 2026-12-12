@@ -276,11 +276,16 @@
       bodies[i].v += i ? 2.6 : 1.5; tip(FACTS[i][0], FACTS[i][1]);
       if (i === 1) boost = 1;
     });
+    var lastAct = performance.now(), idleFlip = 0;
+    ["pointermove", "scroll", "touchstart", "keydown"].forEach(function (n) {
+      addEventListener(n, function () { lastAct = performance.now(); }, { passive: true });
+    });
     var fc = 0, ticks = 0, budget = small ? 0.045 : 0.022, ema = budget / 2, clock = new THREE.Clock(), first = true, spin = reduce ? 0.15 : 1;
     function frame() {
       requestAnimationFrame(frame);
       if (document.documentElement.dataset.full || document.documentElement.dataset.theme === "light") return;
       if (small && (fc++ & 1)) return;
+      if (!small && performance.now() - lastAct > 4000 && (idleFlip ^= 1)) return;
       var dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       ema += (dt - ema) * 0.05;
       if (++ticks % 45 === 0 && PR > 0.6 && ema > budget) { PR = Math.max(0.6, PR - 0.2); renderer.setPixelRatio(PR); layout(); }

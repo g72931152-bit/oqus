@@ -5,7 +5,7 @@
     document.body.appendChild(script);
   }
 
-  fetch("models/index.json", { cache: "no-cache" })
+  fetch("models/index.json")
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (data) {
       if (data && Array.isArray(data.families)) DATA.families = data.families;

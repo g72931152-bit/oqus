@@ -1,0 +1,14 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+/
+  Link: <https://cdnjs.cloudflare.com>; rel=preconnect
+  Link: <https://fonts.googleapis.com>; rel=preconnect
+  Link: <https://fonts.gstatic.com>; rel=preconnect; crossorigin
+  Link: </css/style.css>; rel=preload; as=style
+  Link: </models/index.json>; rel=preload; as=fetch; crossorigin
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
