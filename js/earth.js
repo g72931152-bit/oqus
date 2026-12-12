@@ -3,8 +3,8 @@
   if (!window.THREE || !box || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   var HOLD = 5000, st = 0, since = null, lost = 0, S = null, bad = false, raf = 0, mx = -1, needLeave = false, dr = null;
   var NZ = "float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float nz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p,int o){float a=.5,s=0.,w=0.;for(int i=0;i<6;i++){if(i>=o)break;s+=a*nz(p);w+=a;p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s/w;}";
-  var VS = "varying vec3 vP,vN,vV;void main(){vP=position;vN=normalMatrix*normal;vec4 m=modelViewMatrix*vec4(position,1.);vV=-m.xyz;gl_Position=projectionMatrix*m;}";
-  var EARTH = "uniform float uT;uniform vec3 uL;varying vec3 vP,vN,vV;" + NZ + "void main(){vec3 p=normalize(vP),n=normalize(vN),V=normalize(vV);" +
+  var VS = "uniform vec3 uL;varying vec3 vP,vN,vV,vL;void main(){vP=position;vN=normalMatrix*normal;vec4 m=modelViewMatrix*vec4(position,1.);vV=-m.xyz;vL=vec3(dot(modelViewMatrix[0].xyz,uL),dot(modelViewMatrix[1].xyz,uL),dot(modelViewMatrix[2].xyz,uL));gl_Position=projectionMatrix*m;}";
+  var EARTH = "uniform float uT;uniform vec3 uL;varying vec3 vP,vN,vV,vL;" + NZ + "void main(){vec3 p=normalize(vP),n=normalize(vN),V=normalize(vV);" +
     "float h=fbm(p*2.1+4.,6)+(fbm(p*7.,3)-.5)*.1,lat=abs(p.y),land=smoothstep(.54,.56,h),mo=fbm(p*3.+11.,4);" +
     "vec3 oc=mix(vec3(.008,.04,.15),vec3(.03,.22,.45),smoothstep(.3,.55,h)),gr=mix(vec3(.08,.24,.07),vec3(.3,.36,.14),mo);" +
     "vec3 lc=mix(gr,vec3(.66,.52,.32),smoothstep(.5,.72,1.-mo)*(1.-smoothstep(.15,.6,lat)));lc=mix(lc,vec3(.32,.29,.26),smoothstep(.64,.78,h));lc=mix(lc,vec3(.95),smoothstep(.74,.9,h)*.6);" +
@@ -12,11 +12,14 @@
     "float a=uT*.012;vec3 q=vec3(p.x*cos(a)-p.z*sin(a),p.y,p.x*sin(a)+p.z*cos(a));" +
     "float cl=smoothstep(.5,.8,fbm(q*3.2+7.,5))*(.35+.65*smoothstep(0.,.5,fbm(q*1.3,3)+.3));" +
     "float d=dot(n,uL),df=max(d,0.),day=smoothstep(-.1,.2,d);vec3 c=al*(df*vec3(1.,.97,.9)*1.3+.015);" +
-    "float sp=pow(max(dot(n,normalize(uL+V)),0.),110.)*(1.-land)*(1.-ice);c+=vec3(1.,.93,.8)*sp*(1.-cl)*1.1;c=mix(c,vec3(df*1.15+.02),cl*.92);" +
+    "vec3 lm=normalize(vL),ps=p+lm*.07,qs=vec3(ps.x*cos(a)-ps.z*sin(a),ps.y,ps.x*sin(a)+ps.z*cos(a));" +
+    "float sh=smoothstep(.5,.8,fbm(qs*3.2+7.,4))*(.35+.65*smoothstep(0.,.5,fbm(qs*1.3,3)+.3));c*=1.-.42*sh*day;" +
+    "float sp=pow(max(dot(n,normalize(uL+V)),0.),110.)*(1.-land)*(1.-ice);c+=vec3(1.,.93,.8)*sp*(1.-cl)*1.1;c+=vec3(.22,.42,.78)*pow(1.-max(dot(n,V),0.),4.)*(1.-land)*(1.-ice)*day*.3;" +
+    "vec3 cc=vec3(1.,.985,.96)*(smoothstep(-.14,.55,d)*1.12+.02)+vec3(.6,.28,.12)*smoothstep(-.1,.1,d)*(1.-smoothstep(.1,.35,d))*.18;c=mix(c,cc,cl*(.78+.2*cl));" +
     "float ct=smoothstep(.6,.8,fbm(p*13.,4))*smoothstep(.5,.6,fbm(p*3.5+2.,3))*land*(1.-ice);c+=vec3(1.,.7,.32)*ct*(1.-day)*(1.-cl*.85)*1.7;" +
     "float fr=pow(1.-max(dot(n,V),0.),3.);vec3 at=mix(vec3(.2,.45,1.),vec3(1.,.5,.25),1.-smoothstep(0.,.3,abs(d)));c+=at*fr*(.1+1.1*smoothstep(-.3,.4,d));gl_FragColor=vec4(c,1.);}";
   var MOON = "uniform vec3 uL;varying vec3 vP,vN,vV;" + NZ + "void main(){vec3 p=normalize(vP),n=normalize(vN);float m=smoothstep(.48,.6,fbm(p*1.7+5.,4)),g=fbm(p*8.,4),cr=1.-smoothstep(0.,.16,abs(fbm(p*15.,2)-.5));" +
-    "vec3 al=mix(vec3(.6,.59,.57),vec3(.27,.27,.29),m)*(.72+.5*g)*(1.-.22*cr);gl_FragColor=vec4(al*(max(dot(n,uL),0.)*1.45+.012),1.);}";
+    "vec3 al=mix(vec3(.6,.59,.57),vec3(.27,.27,.29),m)*(.72+.5*g)*(1.-.22*cr);float d=dot(n,uL);gl_FragColor=vec4(al*(smoothstep(-.05,.38,d)*1.45+vec3(.012,.016,.026)),1.);}";
   var ATM = "uniform vec3 uL;varying vec3 vP,vN,vV;void main(){vec3 n=normalize(vN);float i=pow(clamp(-n.z,0.,1.),1.3)*2.;float s=.3+.9*clamp(dot(n,uL)+.5,0.,1.);gl_FragColor=vec4(vec3(.3,.6,1.)*s,clamp(i*s*.5,0.,1.));}";
   function go(h) {
     if (h !== "#top" && window.__oqOpen && window.__oqOpen(h)) return;

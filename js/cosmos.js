@@ -53,7 +53,7 @@
     ].join("\n");
     var MAIN = [
       "void main(){vec3 p=normalize(vP),n=normalize(vN);float f=clamp(n.z,0.,1.);vec3 c=surface(p,f);",
-      "if(SELF<.5){float l=smoothstep(-.1,.6,dot(n,uL));c*=(vec3(.03,.04,.065)+l*vec3(1.,.97,.92))*mix(.62,1.,pow(f,.35));}",
+      "if(SELF<.5){float d=dot(n,uL),l=smoothstep(-.2,.55,d),t=smoothstep(-.05,.22,d)*(1.-smoothstep(.18,.5,d));c*=(vec3(.02,.03,.055)+l*vec3(1.,.96,.9))*mix(.5,1.,pow(f,.3));c+=vec3(.55,.24,.12)*t*.07;c=c/(1.+.12*c)*1.08;}",
       "gl_FragColor=vec4(c,1.);}"
     ].join("\n");
     function shade(src, self) {
@@ -130,9 +130,9 @@
     }
     function atmosphere(color, k, scale) {
       var m = new THREE.ShaderMaterial({
-        uniforms: { c: { value: new THREE.Color(color) }, k: { value: k } },
+        uniforms: { c: { value: new THREE.Color(color) }, k: { value: k }, uL: { value: new THREE.Vector3(-6, 4, 8).normalize() } },
         vertexShader: "varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: "uniform vec3 c;uniform float k;varying vec3 vN;void main(){float i=pow(clamp(-dot(vN,vec3(0.,0.,1.)),0.,1.),1.6)*k;gl_FragColor=vec4(c*i,i);}",
+        fragmentShader: "uniform vec3 c;uniform float k;uniform vec3 uL;varying vec3 vN;void main(){float i=pow(clamp(-dot(vN,vec3(0.,0.,1.)),0.,1.),1.6)*k*(.3+.7*smoothstep(-.9,.4,dot(vN,uL)));gl_FragColor=vec4(c*i,i);}",
         side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
       });
       return new THREE.Mesh(new THREE.SphereGeometry(scale, 48, 48), m);
@@ -167,13 +167,26 @@
     var nearL = layer(0.8, -36, 0.6); nearL.g.add(stars(Math.round(260 * k), [120, 80], [2.4, 4.2], 1.9, 1));
     var NEB = [[[.05,.12,.42],[.3,.1,.5],[0,.36,.46]], [[.38,.06,.3],[.08,.1,.45],[.52,.2,.1]], [[0,.26,.32],[.05,.14,.42],[.36,.16,.46]], [[.42,.13,.05],[.26,.05,.32],[.05,.2,.42]]];
     var nebU = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uC: { value: new THREE.Color() } };
-    var neb = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: nebU, depthWrite: false,
+    var nebMat = new THREE.ShaderMaterial({ uniforms: nebU, depthWrite: false,
       vertexShader: "varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: "uniform float uT;uniform vec3 uA,uB,uC;varying vec2 vU;\n" + NOISE + "\n" +
         "void main(){vec2 q=vU*vec2(3.4,1.9);float t=uT*.003;float w=fbm(vec3(q*.8+t,1.),4);float n=fbm(vec3(q*1.7+w*2.2,3.+t),5);" +
         "float d=smoothstep(.5,.78,fbm(vec3(q*3.1-w,9.),4));float b=exp(-pow((vU.y-.5-.32*(vU.x-.5))*3.4,2.));" +
         "vec3 c=(mix(uA,uB,n)*n*n*2.2+uC*w*w*w*.9)*(.28+1.1*b);c*=1.-.65*d*b;c+=vec3(.9,.85,1.)*pow(fbm(vec3(q*40.,5.),2),6.)*b*.5;" +
-        "gl_FragColor=vec4(c*.62,1.);}" }));
+        "gl_FragColor=vec4(c*.62,1.);}" });
+    var nebRT = null, nebScene = null, nebCam = null, nebN = 0, neb;
+    try {
+      nebRT = new THREE.WebGLRenderTarget(640, 360, { depthBuffer: false, stencilBuffer: false });
+      nebCam = new THREE.OrthographicCamera(-.5, .5, .5, -.5, -1, 1);
+      nebScene = new THREE.Scene();
+      nebScene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), nebMat));
+      neb = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { map: { value: nebRT.texture } }, depthWrite: false,
+        vertexShader: "varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader: "uniform sampler2D map;varying vec2 vU;void main(){gl_FragColor=texture2D(map,vU);}" }));
+    } catch (e) {
+      nebRT = null;
+      neb = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), nebMat);
+    }
     neb.scale.set(430, 240, 1); neb.position.z = -180; neb.renderOrder = -10; scene.add(neb);
     function nebTick(t) {
       var x = t / 40, i = Math.floor(x) % NEB.length, f = sm(clamp01((x % 1 - .8) / .2)), a = NEB[i], b = NEB[(i + 1) % NEB.length];
@@ -302,6 +315,11 @@
       nebTick(reduce ? 0 : t);
       starMats.forEach(function (m) { m.uniforms.uT.value = t; });
       shaded.forEach(function (m) { m.uniforms.uT.value = reduce ? 0 : t; });
+      if (nebRT && (nebN++ & 3) === 0) {
+        renderer.setRenderTarget(nebRT);
+        renderer.render(nebScene, nebCam);
+        renderer.setRenderTarget(null);
+      }
       renderer.render(scene, camera);
       if (first) { first = false; canvas.classList.add("on"); }
     }

@@ -1,4 +1,5 @@
 var D = {
+"Поиск модели":["Search models","","Buscar modelos"],
 "Тема":["Theme","","Tema"],"Тёмная":["Dark","","Oscura"],"Светлая":["Light","","Clara"],"Как на устройстве":["Same as device","","Como el dispositivo"],"Вход":["Sign in","","Acceder"],"Войти":["Sign in","","Entrar"],"Пароль":["Password","","Contraseña"],"Аккаунты скоро появятся.":["Accounts are coming soon.","","Las cuentas llegarán pronto."],
 "Home":["","Главная","Inicio"],"Язык и настройки":["Language and customization","","Idioma y personalización"],"Язык":["Language","","Idioma"],"Настройка":["Customize","","Personalizar"],"Цвет космоса":["Space colour","","Color del espacio"],"Яркость":["Brightness","","Brillo"],
 "Земля · меню":["Earth · menu","","Tierra · menú"],"Земля":["Earth","","Tierra"],"OQUS / Земля":["OQUS / Earth","","OQUS / Tierra"],"Голубая планета":["The Blue Planet","","El planeta azul"],
