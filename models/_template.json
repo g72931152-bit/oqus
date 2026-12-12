@@ -1,0 +1,11 @@
+{
+  "name": "Lumen 2 7B",
+  "description": "Короткое описание модели",
+  "params": "7B",
+  "format": "GGUF Q4",
+  "sizeGB": 4.4,
+  "ram": 8,
+  "url": "https://huggingface.co/...",
+  "run": "ollama run lumen2:7b",
+  "status": "Бета"
+}
